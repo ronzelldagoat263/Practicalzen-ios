@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101713">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PracticalZen">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="styles.css">
+<title>PracticalZen</title>
+</head>
+<body>
+<div class="app-shell">
+  <header class="topbar">
+    <div class="brand"><div class="brand-mark">P<span>z</span></div><div><div class="brand-name">PracticalZen</div><div class="brand-sub">iOS EDITION</div></div></div>
+    <button class="icon-btn" id="settingsOpen" aria-label="Open settings">⚙</button>
+  </header>
+
+  <main>
+    <section class="hero panel">
+      <div class="hero-top"><span class="eyebrow">CONTROL CENTER</span><span class="pill offline"><i></i> LOCAL MODE</span></div>
+      <div class="hero-title-row"><div><h1>Stay in rhythm.</h1><p class="muted">Your timing workspace, rebuilt for iPhone.</p></div><div class="zen-orb">✳</div></div>
+      <div class="status-line"><span class="status-dot"></span><span id="statusText">Practice mode ready</span><span class="status-right" id="profileStatus">PROFILE · EXAMPLE</span></div>
+      <button class="primary-btn" id="practiceToggle"><span id="toggleIcon">▶</span><span id="toggleText">Start practice session</span></button>
+      <p class="micro-note">Practice controls only · No game input automation</p>
+    </section>
+
+    <nav class="tabs" aria-label="Main sections">
+      <button class="tab active" data-tab="shoot">◎ <span>SHOOT</span></button>
+      <button class="tab" data-tab="dribble">⌁ <span>DRIBBLE</span></button>
+      <button class="tab" data-tab="profiles">▤ <span>PROFILES</span></button>
+    </nav>
+
+    <section class="view active" id="view-shoot">
+      <div class="section-heading"><div><span class="eyebrow">SHOT WORKSPACE</span><h2>Timing setup</h2></div><span class="tag">01 / SHOOT</span></div>
+      <div class="panel meter-panel">
+        <div class="panel-head"><div><span class="eyebrow">TARGET METER</span><div class="big-number" id="targetValue">90.0<span>%</span></div></div><div class="target-chip">TARGET<br><b id="targetLabel">90%</b></div></div>
+        <div class="meter-track"><div class="meter-fill" id="meterFill"></div><div class="meter-marker" id="meterMarker"></div></div>
+        <div class="meter-labels"><span>0%</span><span>50%</span><span>100%</span></div>
+        <div class="stat-grid"><div class="stat"><span>MODE</span><b id="modeStat">PING BASED</b></div><div class="stat"><span>PROFILE OFFSET</span><b id="offsetStat">−6.5 pts</b></div><div class="stat"><span>RANGE</span><b id="rangeStat">OFF</b></div></div>
+      </div>
+      <div class="panel settings-panel">
+        <div class="panel-title"><div><span class="eyebrow">TIMING ENGINE</span><h3>Target behavior</h3></div><span class="mini-icon">◷</span></div>
+        <div class="segmented"><button class="segment active" data-mode="ping">Ping based</button><button class="segment" data-mode="manual">Manual</button></div>
+        <div id="pingControls" class="control-block">
+          <div class="field-row"><div><label>Ping estimate</label><small>Enter your current in-game ping</small></div><div class="number-input"><input id="pingInput" type="number" min="0" max="300" value="21"><span>ms</span></div></div>
+          <div class="range-row"><label>Estimated target</label><b id="pingTarget">87.8%</b></div>
+          <div class="hint">Uses the timing curve documented in your original PracticalZen README. This is a visual estimate, not live game detection.</div>
+        </div>
+        <div id="manualControls" class="control-block hidden">
+          <div class="field-row"><div><label>Manual meter target</label><small>Set your preferred meter percentage</small></div><b id="manualDisplay">90%</b></div>
+          <input class="range" id="manualInput" type="range" min="50" max="100" value="90">
+          <div class="range-row"><span>50%</span><span>100%</span></div>
+          <div class="field-row"><div><label>Profile offset</label><small>Original Example profile value</small></div><div class="number-input"><input id="offsetInput" type="number" min="-20" max="20" step=".1" value="-6.5"><span>pts</span></div></div>
+        </div>
+        <div class="divider"></div>
+        <div class="field-row"><div><label>Timing variation</label><small>Optional target variation</small></div><b id="variationDisplay">Off</b></div>
+        <input class="range" id="variationInput" type="range" min="0" max="5" step=".5" value="0">
+        <div class="range-row"><span>Off</span><span>±5 pts</span></div>
+      </div>
+      <div class="panel">
+        <div class="panel-title"><div><span class="eyebrow">PRACTICE</span><h3>Shot timing log</h3></div><button class="text-btn" id="clearShots">Clear</button></div>
+        <div class="shot-actions"><button class="outline-btn" id="logEarly">＋ Early</button><button class="outline-btn" id="logGood">＋ On time</button><button class="outline-btn" id="logLate">＋ Late</button></div>
+        <div class="log-summary"><div><b id="shotCount">0</b><span>Attempts</span></div><div><b id="goodCount">0</b><span>On time</span></div><div><b id="accuracy">—</b><span>Consistency</span></div></div>
+        <div id="shotLog" class="empty-state">Your practice entries will appear here.</div>
+      </div>
+    </section>
+
+    <section class="view" id="view-dribble">
+      <div class="section-heading"><div><span class="eyebrow">MOVE WORKSPACE</span><h2>Dribble practice</h2></div><span class="tag">02 / DRIBBLE</span></div>
+      <div class="panel">
+        <div class="panel-title"><div><span class="eyebrow">COMBO LIBRARY</span><h3>Saved moves</h3></div><span class="mini-icon">⌁</span></div>
+        <div class="move-card"><div class="move-icon">01</div><div class="move-info"><b>Move 1</b><span>Double-tap practice · LB / L1 / Q</span></div><span class="move-state">READY</span></div>
+        <div class="move-card"><div class="move-icon">02</div><div class="move-info"><b>Move 2</b><span>Double-tap practice · RB / R1 / R</span></div><span class="move-state">READY</span></div>
+        <div class="hint">The Windows version records and replays mapped inputs. This iPhone replica provides a move planner and practice checklist; it cannot record game inputs or send controller commands to another app.</div>
+      </div>
+      <div class="panel">
+        <div class="panel-title"><div><span class="eyebrow">BUILD A COMBO</span><h3>Move planner</h3></div></div>
+        <label class="standalone-label" for="moveName">Move name</label><input class="text-input" id="moveName" placeholder="e.g. Quick cross">
+        <label class="standalone-label" for="moveSteps">Steps / notes</label><textarea id="moveSteps" rows="3" placeholder="Add the button sequence or practice notes…"></textarea>
+        <button class="primary-btn compact" id="saveMove">Save move to library</button>
+        <div id="customMoves"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-title"><div><span class="eyebrow">SESSION CHECKLIST</span><h3>Technique focus</h3></div></div>
+        <label class="check-row"><input type="checkbox"> <span>Release between double taps</span></label>
+        <label class="check-row"><input type="checkbox"> <span>Keep practice inputs deliberate</span></label>
+        <label class="check-row"><input type="checkbox"> <span>Repeat each move consistently</span></label>
+      </div>
+    </section>
+
+    <section class="view" id="view-profiles">
+      <div class="section-heading"><div><span class="eyebrow">CONFIGURATION</span><h2>Profiles</h2></div><span class="tag">03 / SETUP</span></div>
+      <div class="panel">
+        <div class="panel-title"><div><span class="eyebrow">ACTIVE PROFILE</span><h3 id="profileNameHeading">Example</h3></div><span class="mini-icon">▤</span></div>
+        <div class="profile-option selected"><div class="profile-avatar">EX</div><div class="move-info"><b>Example</b><span>Imported from your ZIP</span></div><span class="checkmark">✓</span></div>
+        <div class="field-row"><div><label>Profile name</label><small>Local display name</small></div><input class="small-text" id="profileName" value="Example"></div>
+        <div class="field-row"><div><label>Default meter target</label><small>From Example profile</small></div><div class="number-input"><input id="profileTarget" type="number" min="0" max="100" step=".1" value="90"><span>%</span></div></div>
+        <div class="field-row"><div><label>Manual offset</label><small>From Example profile</small></div><div class="number-input"><input id="profileOffset" type="number" min="-20" max="20" step=".1" value="-6.5"><span>pts</span></div></div>
+        <button class="primary-btn compact" id="saveProfile">Save profile</button>
+        <button class="outline-btn full" id="exportProfile">Export profile JSON</button>
+      </div>
+      <div class="panel">
+        <div class="panel-title"><div><span class="eyebrow">ORIGINAL CONFIG</span><h3>Imported settings</h3></div></div>
+        <div class="config-row"><span>Timing mode</span><b>Ping based</b></div><div class="config-row"><span>Last profile</span><b>Example</b></div><div class="config-row"><span>Timing range</span><b>0.0</b></div>
+        <p class="hint">These values were read from settings.json and profiles/Example.json in your uploaded PracticalZen ZIP.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer><span>PracticalZen <b>iOS</b></span><span>Built for focused practice</span></footer>
+</div>
+
+<div class="sheet-backdrop" id="settingsBackdrop"></div>
+<aside class="settings-sheet" id="settingsSheet">
+  <div class="sheet-handle"></div><div class="sheet-heading"><div><span class="eyebrow">PREFERENCES</span><h2>Appearance & settings</h2></div><button class="icon-btn" id="settingsClose">×</button></div>
+  <label class="standalone-label">Color theme</label>
+  <div class="theme-grid">
+    <button class="theme-choice active" data-theme="forest"><i class="swatch forest"></i>Forest</button>
+    <button class="theme-choice" data-theme="midnight"><i class="swatch midnight"></i>Midnight</button>
+    <button class="theme-choice" data-theme="violet"><i class="swatch violet"></i>Violet</button>
+    <button class="theme-choice" data-theme="ember"><i class="swatch ember"></i>Ember</button>
+  </div>
+  <div class="field-row"><div><label>Haptic feedback</label><small>Subtle tap feedback where supported</small></div><input type="checkbox" id="haptics" checked></div>
+  <div class="field-row"><div><label>Keep screen awake</label><small>Not supported by every browser</small></div><input type="checkbox" id="wakeLock"></div>
+  <div class="divider"></div>
+  <p class="hint">This is an independent iPhone interface replica. It does not include the original Windows executable's screen scanning, Roblox overlay, license system, or automated controller/keyboard output.</p>
+  <button class="outline-btn full" id="resetApp">Reset local app data</button>
+</aside>
+<div class="toast" id="toast"></div>
+<script src="app.js"></script>
+</body></html>
